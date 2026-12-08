@@ -9,6 +9,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
@@ -141,11 +142,14 @@ class _EditorPageState extends State<EditorPage> {
   }
 
   Future<void> _pickClip() async {
-    final r = await FilePicker.platform
-        .pickFiles(type: FileType.video, allowMultiple: true);
-    if (r == null) return;
-    for (final f in r.files) {
-      if (f.path != null) await _addClip(f.path!);
+    try {
+      final x = await ImagePicker().pickVideo(source: ImageSource.gallery);
+      if (x == null) return;
+      _msg('Video load ho rahi hai...');
+      await _addClip(x.path);
+      _msg('');
+    } catch (e) {
+      _msg('Video error: $e');
     }
   }
 
@@ -213,9 +217,13 @@ class _EditorPageState extends State<EditorPage> {
   }
 
   Future<void> _pickMusic() async {
-    final r = await FilePicker.platform.pickFiles(type: FileType.audio);
-    final p = r?.files.single.path;
-    if (p != null) setState(() => _music = p);
+    try {
+      final r = await FilePicker.platform.pickFiles(type: FileType.audio);
+      final p = r?.files.single.path;
+      if (p != null) setState(() => _music = p);
+    } catch (e) {
+      _msg('Music error: $e');
+    }
   }
 
   // ---------- Rendering ----------
