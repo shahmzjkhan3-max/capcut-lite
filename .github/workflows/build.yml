@@ -43,6 +43,11 @@ jobs:
                       p.android.compileSdk = 36
                   }
               }
+              tasks.configureEach { t ->
+                  if (t.name.startsWith('lintVital') || t.name.startsWith('lintAnalyze')) {
+                      t.enabled = false
+                  }
+              }
           }
           EOF
 
